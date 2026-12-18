@@ -17,7 +17,7 @@ jobs:
       matrix:
         php-version:
           - "7.2"
-          - "8.5"
+          - "8.6"
     steps:
       -
         name: Setup PHP
@@ -30,7 +30,7 @@ jobs:
           tools: none
       -
         name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       -
         name: Check PHP ${{ matrix.php-version }} syntax
         uses: mlocati/check-php-syntax@v1
@@ -74,16 +74,30 @@ jobs:
           - "8.3"
           - "8.4"
           - "8.5"
+          - "8.6"
+        gettext:
+          - "4"
         include:
+          -
+            os: ubuntu-latest
+            php-version: "7.2"
+            gettext: "3"
+          -
+            os: ubuntu-latest
+            php-version: "8.6"
+            gettext: "3"
           -
             os: windows-latest
             php-version: "7.2"
+            gettext: "4"
           -
             os: windows-latest
             php-version: "7.4"
+            gettext: "4"
           -
             os: windows-latest
-            php-version: "8.5"
+            php-version: "8.6"
+            gettext: "4"
     runs-on: ${{ matrix.os }}
     steps:
       -
@@ -95,9 +109,13 @@ jobs:
           coverage: none
       -
         name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           fetch-depth: 1
+      -
+        name: Require gettext/gettext 3
+        if: matrix.gettext == '3'
+        run: composer --ansi --no-interaction require --no-update "gettext/gettext:~3.5.9"
       -
         name: Install Composer dependencies
         run: composer --ansi --no-interaction --no-progress update
