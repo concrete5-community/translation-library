@@ -1,8 +1,10 @@
 {
     "name": "mlocati/concrete5-translation-library",
-    "description": "Library to handle concrete5 core and package translations",
+    "description": "Library to handle Concrete CMS / concrete5 core and package translations",
     "type": "library",
     "keywords": [
+        "concrete",
+        "concretecms",
         "concrete5",
         "translate",
         "translation",
@@ -29,7 +31,7 @@
     },
     "require": {
         "php": ">=7.2",
-        "gettext/gettext": "~3.5.9"
+        "gettext/gettext": "~3.5.9 || ^4.8.13"
     },
     "autoload": {
         "psr-4": {
@@ -53,7 +55,14 @@
     },
     "config": {
         "preferred-install": "dist",
-        "optimize-autoloader": true
+        "optimize-autoloader": true,
+        "policy": {
+            "advisories": {
+                "ignore": [
+                    "twig/twig"
+                ]
+            }
+        }
     },
     "scripts": {
         "test": "phpunit"

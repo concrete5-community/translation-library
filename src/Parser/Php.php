@@ -189,26 +189,41 @@ class Php extends \C5TL\Parser
     protected static function parseDirectoryDo_php($rootDirectory, $phpFiles)
     {
         $prefix = $rootDirectory . '/';
-        $originalExtractComments = \Gettext\Extractors\PhpCode::$extractComments;
-        \Gettext\Extractors\PhpCode::$extractComments = 'i18n';
-        $originalFunctions = \Gettext\Extractors\PhpCode::$functions;
-        \Gettext\Extractors\PhpCode::$functions['t'] = '__';
-        \Gettext\Extractors\PhpCode::$functions['t2'] = 'n__';
-        \Gettext\Extractors\PhpCode::$functions['tc'] = 'p__';
-        try {
-            $absFiles = array_map(
-                function ($phpFile) use ($prefix) {
-                    return $prefix . $phpFile;
-                },
-                $phpFiles
-            );
-            $newTranslations = \Gettext\Translations::fromPhpCodeFile($absFiles);
-            \Gettext\Extractors\PhpCode::$extractComments = $originalExtractComments;
-            \Gettext\Extractors\PhpCode::$functions = $originalFunctions;
-        } catch (\Exception $x) {
-            \Gettext\Extractors\PhpCode::$extractComments = $originalExtractComments;
-            \Gettext\Extractors\PhpCode::$functions = $originalFunctions;
-            throw $x;
+        $absFiles = array_map(
+            function ($phpFile) use ($prefix) {
+                return $prefix . $phpFile;
+            },
+            $phpFiles
+        );
+        if (property_exists(\Gettext\Extractors\PhpCode::class, 'options')) {
+            // gettext/gettext 4: same functions as the defaults of gettext/gettext 3
+            $newTranslations = \Gettext\Translations::fromPhpCodeFile($absFiles, [
+                'extractComments' => 'i18n',
+                'functions' => [
+                    '__' => 'gettext',
+                    '__e' => 'gettext',
+                    'n__' => 'ngettext',
+                    'n__e' => 'ngettext',
+                    'p__' => 'pgettext',
+                    'p__e' => 'pgettext',
+                    't' => 'gettext',
+                    't2' => 'ngettext',
+                    'tc' => 'pgettext',
+                ],
+            ]);
+        } else {
+            $originalExtractComments = \Gettext\Extractors\PhpCode::$extractComments;
+            \Gettext\Extractors\PhpCode::$extractComments = 'i18n';
+            $originalFunctions = \Gettext\Extractors\PhpCode::$functions;
+            \Gettext\Extractors\PhpCode::$functions['t'] = '__';
+            \Gettext\Extractors\PhpCode::$functions['t2'] = 'n__';
+            \Gettext\Extractors\PhpCode::$functions['tc'] = 'p__';
+            try {
+                $newTranslations = \Gettext\Translations::fromPhpCodeFile($absFiles);
+            } finally {
+                \Gettext\Extractors\PhpCode::$extractComments = $originalExtractComments;
+                \Gettext\Extractors\PhpCode::$functions = $originalFunctions;
+            }
         }
 
         $startAt = strlen($prefix);
